@@ -1,0 +1,17 @@
+# 住所録などの個人情報を入れない
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.numbers
+*.pdf
+.env*
+client_secret*.json
+.DS_Store
+.claude/
+
+# Apps Scriptのビルド結果と、clasp の設定
+gas/index.html
+.clasp.json
+.clasprc.json
+node_modules/

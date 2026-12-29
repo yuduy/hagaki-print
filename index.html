@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>宛名印刷ツール</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500&family=Klee+One&family=Yuji+Syuku&display=swap">
+<link rel="stylesheet" href="app.css"></head><body>
+<header class="p"><div class="row"><h1>宛名印刷ツール</h1>
+<div class="row"><button id="relay" hidden data-tip="パネルの幅と高さを最初の状態に戻します">レイアウトを初期化</button><button id="reload" hidden class="go" aria-label="スプレッドシートを再読み込み"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button></div></div></header>
+<main>
+<div id="app">
+<div class="tabs p" role="tablist"><button role="tab" id="tList" aria-selected="true">住所一覧</button><button role="tab" id="tPrint" aria-selected="false">印刷</button><button role="tab" id="tSet" aria-selected="false">設定</button></div>
+<section id="list" hidden>
+<div class="row p" id="tools"><div class="seg" id="kind"></div><input id="q" type="search" placeholder="名前、住所、メモで検索" aria-label="検索"><select id="pref" aria-label="都道府県"></select>
+<select id="chk" aria-label="状態"><option value="">状態：すべて</option><option value="bad">要確認だけ</option><option value="on">印刷する</option><option value="off">印刷しない</option></select></div>
+<div class="scroll"><table id="grid"><thead><tr><th><label class="ck" id="hp"><input type="checkbox" id="all">印刷</label><span id="hn" hidden>No</span></th><th><button data-s="フリガナ">氏名 ⇅</button></th><th><button data-s="郵便番号">郵便番号 ⇅</button></th><th><button data-s="住所1">住所 ⇅</button></th><th id="hf">差出人</th><th>メモ</th><th>状態</th><th>シート</th></tr></thead><tbody id="body"></tbody></table></div>
+<p class="foot p" id="count"></p></section>
+<section id="print" class="p" hidden>
+<div id="view"><div id="prev"></div><div class="nav"><button id="pb" title="← キー">前へ</button><span id="pos"></span><button id="pn" title="→ キー">次へ</button></div></div>
+<div class="sp" data-sp="l" role="separator" tabindex="0" aria-orientation="vertical" aria-label="プレビューの幅"></div><div id="mid"><div class="ctl"><div><label>宛名の向き</label><br><div class="seg" id="dir"><button data-d="v">縦書き</button><button data-d="h">横書き</button></div></div>
+<div><label for="font">フォント</label><div class="fr"><select id="font"></select><input id="fontn" hidden maxlength="60" placeholder="例：游教科書体" aria-label="フォント名"></div><small id="fontw"></small></div>
+<div><label>差出人</label><label class="ck"><input type="checkbox" id="from" checked>差出人を印刷する</label><small id="snd"></small></div>
+<div id="mem"><label>印刷する家族</label><div id="memc"></div></div>
+<div><label>位置の微調整（mm）</label><div class="xy"><div><label for="ox">右へ</label><input id="ox" type="number" step="0.5" min="-10" max="10" value="0"></div><div><label for="oy">下へ</label><input id="oy" type="number" step="0.5" min="-10" max="10" value="0"></div></div></div>
+<div><label>試し刷り</label><label class="ck"><input type="checkbox" id="guide" checked>郵便番号枠と切手の目安を付ける</label></div>
+<div class="go1"><button class="go" id="doprint"></button><small>印刷画面では、用紙「はがき」、余白「なし」、倍率100%にします。</small></div></div>
+<div class="sp" data-sp="t" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="設定の高さ"></div><section id="msg" aria-label="確認が必要な宛名"><div class="wh"><h3>要確認</h3><span id="msgn"></span></div><p id="warn"></p><div id="msgs"></div></section></div>
+<div class="sp" data-sp="r" role="separator" tabindex="0" aria-orientation="vertical" aria-label="印刷対象の幅"></div><aside id="who" aria-label="印刷対象"><div class="wh"><h3>印刷対象</h3><span id="whon"></span><label class="ck"><input type="checkbox" id="allp">すべて</label></div><div id="people"></div></aside></section>
+<section id="set" class="p" hidden><h2>住所ファイル</h2><div id="sbody" aria-live="polite"></div><h2>設定のリセット</h2><p>住所ファイルの連携と、保存した印刷の設定（宛名の向き、フォント、差出人を印刷するか、印刷する家族、位置の微調整、試し刷り用の枠、パネルの大きさ）を消し、最初の状態に戻します。スプレッドシートの内容は消えません。</p><div id="rbody"></div></section></div></main>
+<footer class="p"><span id="ver"></span></footer>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="db"></div></dialog><div id="toast" role="status" hidden></div><div id="sheets"></div>
+<script src="app.js"></script></body></html>
