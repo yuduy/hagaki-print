@@ -46,7 +46,7 @@ const SAMPLE = {
   ],
 };
 
-let rows = [], fname = '', time = '', kind = '送り先', sort = '', cur = 0, dir = 'v', loads = 0, tt;
+let rows = [], fname = '', time = '', kind = '送り先', sort = '', cur = 0, dir = 'v', paper = 'normal', loads = 0, tt;
 const MATES = COLS.filter(c => c.startsWith('連名'));
 const away = new Set(); // 差出人のうち、今回は印刷しない人。シートには書かない
 const picks = new Map(); // 画面で変えた「印刷する」の選択。シートには書かない
@@ -160,29 +160,44 @@ const sz = (m, l, x) => Math.min(m, x / Math.max(1, [...l].length)).toFixed(2) +
 // 住所1と住所2は同じ大きさにする。長い方が収まる大きさにそろえる
 const same = (...z) => Math.min(...z.map(parseFloat)) + 'cqw';
 const names = r => [[r['姓'], r['名']], ...MATES.map(c => r[c].trim()).filter(Boolean).map(n => { const a = n.split(/[ 　]+/); return a.length > 1 ? [a[0], a.slice(1).join('')] : ['', n]; })];
+// はがきに最初から印刷されているもの（mm）。日本郵便の公式画像を実測した値
+// 差出人の郵便番号枠は、横の位置は共通で、縦の位置が年賀はがきと通常はがきで違う
+// TZ は宛先の郵便番号枠の左端。3桁目と4桁目の間だけ広い
+const TZ = [44.4, 51.5, 58.6, 66, 72.8, 79.6, 86.4];
+const FZ = [5.8, 9.8, 13.8, 18.8, 22.8, 26.8, 30.8], FZY = { normal: 137.3, nenga: 122.5 };
+const box = (c, x, y, w, h, t = '') => `<div class="${c}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${h}cqw">${t}</div>`;
+const marks = ny => (ny ? box('st', 7.3, 7.8, 22.7, 25.2, '切手') + box('st', 11.5, 34, 14.5, 22.5, '消印') + box('st', 35.8, 122.5, 58.7, 7, '案内文') + box('st', 5.5, 130, 89, 13, '抽選番号') : box('st', 7, 7, 18, 22, '切手'))
+  + FZ.map(x => box('st', x, FZY[paper], 4, 7)).join('');
 const card = (r, s, g) => {
-  const v = dir === 'v', t = x => v ? KAN(x) : x, kei = r['敬称'] || '様', ns = names(r);
+  // 年賀はがきは、下の抽選番号の欄（上から122mm以降）と左上の切手・消印（左から30mmまで）を避ける。end は文字の下端
+  const ny = paper === 'nenga', v = dir === 'v', end = ny ? 121 : v ? 135 : 134;
+  const t = x => v ? KAN(x) : x, kei = r['敬称'] || '様', ns = names(r);
   const ms = Math.max(...ns.map(n => [...n[0]].length)), mg = Math.max(...ns.map(n => [...n[1]].length)), pad = (x, n) => x + '　'.repeat(n - [...x].length);
   // 宛名は全部の文字を同じ間隔で並べる。字数が少なければ gap の上限まで広げ、縦書きでは上下の中央（75mm）に置く
-  const nc = ms + mg + [...kei].length, len = v ? 78 : 64, fz = Math.min(v ? 8.5 : 7, len / (nc + .12 * (nc - 1)), (v ? 28 : 32) / ns.length / 1.3);
+  const nc = ms + mg + [...kei].length, len = v ? 78 : 64, fz = Math.min(v ? 8.5 : 7, len / (nc + .12 * (nc - 1)), (v ? 28 : 32) / ns.length / 1.3), hh = ns.length * fz * 1.3;
   const gap = nc > 1 ? Math.min(fz * (v ? .9 : .4), (len - fz * nc) / (nc - 1)) : 0, fs = fz.toFixed(2) + 'cqw', ls = gap.toFixed(2) + 'cqw', nt = (75 - (fz * nc + gap * (nc - 1)) / 2).toFixed(2);
   const co = [r['会社名'], r['部署役職']].filter(Boolean).join('　'), a1 = t(r['住所1']), a2 = t(r['住所2']);
   // 縦書きの宛名の中心。住所が1列なら右寄り、増えるほど左へ。差出人とも住所とも重ならない範囲に収める
   const ac = 1 + !!a2 + !!co, half = ns.length * fz * 1.3 / 2, sw = s ? 8.8 + Math.min(6.5 * lines(s).length, 24) + 4.9 * [s['住所1'], s['住所2'], s['会社名']].filter(Boolean).length : 0;
   const cx = Math.min(Math.max([54, 50, 46][ac - 1], sw + 1.5 + half), [84, 77, 68][ac - 1] - 1.5 - half).toFixed(2);
-  let o = `<div class="zip">${[...dig(r['郵便番号']).padEnd(7, ' ').slice(0, 7)].map(d => `<i>${d}</i>`).join('')}</div>${g ? '<div class="st">切手</div>' : ''}`;
-  const az = v ? same(sz(5.2, a1, 104), sz(5.2, a2, 93)) : same(sz(5.2, a1, 80), sz(5.2, a2, 80));
-  o += v ? at(v, 'right:8cqw;top:31cqw', az, escA(v, a1)) + at(v, 'right:16cqw;top:42cqw', az, escA(v, a2)) + at(v, `right:${a2 ? 24 : 16}cqw;top:38cqw`, sz(4.6, co, 97), esc(co))
-    : at(v, 'left:10cqw;top:40cqw', az, esc(a1)) + at(v, 'left:10cqw;top:48cqw', az, esc(a2)) + at(v, 'left:10cqw;top:57cqw', sz(4.6, co, 80), esc(co));
-  o += at(v, (v ? `left:${cx}cqw;top:${nt}cqw;transform:translateX(-50%)` : `left:${ls};right:0;top:70cqw;display:grid;justify-content:center`) + `;letter-spacing:${ls};font-weight:500`, fs,
+  let o = `<div class="zip">${[...dig(r['郵便番号']).padEnd(7, ' ').slice(0, 7)].map((d, i) => `<i style="left:${TZ[i]}cqw">${d}</i>`).join('')}</div>${g ? marks(ny) : ''}`;
+  // 横書きの住所の左端、幅、上端。年賀はがきでは切手の右下から書き、宛名は消印と会社名の下に置く
+  const hx = ny ? 32 : 10, hw = ny ? 61 : 80, hy = ny ? 36 : 40, ht = ny ? Math.max(co ? 63 : 58, 74 - hh / 2) : 70;
+  const az = v ? same(sz(5.2, a1, end - 31), sz(5.2, a2, end - 42)) : same(sz(5.2, a1, hw), sz(5.2, a2, hw));
+  o += v ? at(v, 'right:8cqw;top:31cqw', az, escA(v, a1)) + at(v, 'right:16cqw;top:42cqw', az, escA(v, a2)) + at(v, `right:${a2 ? 24 : 16}cqw;top:38cqw`, sz(4.6, co, end - 38), esc(co))
+    : at(v, `left:${hx}cqw;top:${hy}cqw`, az, esc(a1)) + at(v, `left:${hx}cqw;top:${hy + 8}cqw`, az, esc(a2)) + at(v, `left:${hx}cqw;top:${hy + 17}cqw`, sz(4.6, co, hw), esc(co));
+  o += at(v, (v ? `left:${cx}cqw;top:${nt}cqw;transform:translateX(-50%)` : `left:${ls};right:0;top:${ht.toFixed(2)}cqw;display:grid;justify-content:center`) + `;letter-spacing:${ls};font-weight:500`, fs,
     ns.map(n => `<div style="line-height:1.3">${esc(pad(n[0], ms) + pad(n[1], mg) + kei)}</div>`).join(''));
   if (s) {
-    const sn = lines(s), fz = Math.min(v ? 5 : 4.3, 24 / Math.max(1, sn.length) / 1.3, 56 / ([...s['姓']].length + .3 + Math.max(0, ...sn.map(n => n.at + [...n.t].length)))).toFixed(2);
+    const sn = lines(s), sl = [s['住所1'], s['住所2'], s['会社名']].filter(Boolean).length;
+    // 差出人の名前に使える高さ。横書きは宛名の下に置くので、宛名と重ならない分までにする
+    const nh = !v ? Math.min(24, end - ht - hh - 4 - 4.9 * Math.max(1, sl)) : 24;
+    const fz = Math.min(v ? 5 : 4.3, nh / Math.max(1, sn.length) / 1.3, 56 / ([...s['姓']].length + .3 + Math.max(0, ...sn.map(n => n.at + [...n.t].length)))).toFixed(2);
     // 住所と名前の間は、縦書きも横書きも1.8mmあける
     const nm = `<div style="margin-block-start:1.8cqw;font-size:${fz}cqw;line-height:1.3;display:flex;gap:.3em"><span>${esc(s['姓'])}</span><span>${sn.map(n => `<div${n.at ? ` style="padding-inline-start:${n.at.toFixed(2)}em"` : ''}>${esc(n.t)}</div>`).join('')}</span></div>`, L = [t(s['住所1']), t(s['住所2']), s['会社名']].filter(Boolean), lz = same(...[...L, ''].map(x => sz(3.6, x, 56)));
-    o += v ? at(v, 'left:7cqw;bottom:17cqw', '3.6cqw', L.map(x => `<div style="font-size:${lz};line-height:1.25">${escA(v, x)}</div>`).join('') + nm) + at(false, 'left:7cqw;bottom:8cqw', '4cqw', esc(s['郵便番号']))
+    o += v ? at(v, `left:7cqw;bottom:${ny ? 27 : 17}cqw`, '3.6cqw', L.map(x => `<div style="font-size:${lz};line-height:1.25">${escA(v, x)}</div>`).join('') + nm) + [...dig(s['郵便番号']).slice(0, 7)].map((d, i) => box('fz', FZ[i], FZY[paper], 4, 7, d)).join('')
       // 横書きは、郵便番号と住所を同じ行に置き、郵便番号と名字の頭をそろえる
-      : at(v, 'right:8cqw;bottom:9cqw', '3.6cqw', `<div style="display:flex;gap:2cqw;align-items:first baseline"><div>${esc(s['郵便番号'])}</div><div>${L.map(x => `<div style="font-size:${lz}">${esc(x)}</div>`).join('')}</div></div>${nm}`);
+      : at(v, `right:8cqw;bottom:${148 - end}cqw`, '3.6cqw', `<div style="display:flex;gap:2cqw;align-items:first baseline"><div>${esc(s['郵便番号'])}</div><div>${L.map(x => `<div style="font-size:${lz}">${esc(x)}</div>`).join('')}</div></div>${nm}`);
   }
   const lim = i => Math.max(-10, Math.min(10, +$(i).value || 0));
   return `<div class="card ${g ? 'guide' : ''}"><div class="mv" style="transform:translate(${lim('ox')}cqw,${lim('oy')}cqw)">${o}</div></div>`;
@@ -208,6 +223,7 @@ const pdraw = () => {
   $('people').scrollTop = top0;
   $('whon').textContent = `${A.length} / ${T.length}件`; $('allp').checked = A.length > 0 && A.length === T.length; $('allp').indeterminate = A.length > 0 && A.length < T.length;
   for (const b of $('dir').children) b.setAttribute('aria-pressed', b.dataset.d === dir);
+  for (const b of $('paper').children) b.setAttribute('aria-pressed', b.dataset.p === paper);
   $('doprint').textContent = A.length + '枚を印刷'; $('doprint').disabled = !A.length;
   $('sheets').innerHTML = A.map(r => card(r, by(r), g)).join('');
   ready();
@@ -385,9 +401,9 @@ $('reload').onclick = () => {
 // 印刷の設定。変えるたびに保存する（印刷する人の選択は含まない）
 const MIN = '"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
 const FONTS = [['mincho', '明朝', '"Shippori Mincho"'], ['brush', '毛筆', '"Yuji Syuku"'], ['pen', '硬筆', '"Klee One"'], ['gothic', 'ゴシック', '"Zen Kaku Gothic New"'], ['maru', '丸ゴシック', '"Zen Maru Gothic"'], ['own', 'パソコンのフォント名を入力', '']];
-const DEF = { dir: 'v', font: 'mincho', fontn: '', from: true, away: [], ox: '0', oy: '0', guide: true, lay: null };
+const DEF = { paper: 'normal', dir: 'v', font: 'mincho', fontn: '', from: true, away: [], ox: '0', oy: '0', guide: true, lay: null };
 let st = { ...DEF };
-const save = () => { Object.assign(st, { dir, away: [...away], font: $('font').value, fontn: $('fontn').value, ox: $('ox').value, oy: $('oy').value, guide: $('guide').checked, from: $('from').checked }); store('print', st); };
+const save = () => { Object.assign(st, { paper, dir, away: [...away], font: $('font').value, fontn: $('fontn').value, ox: $('ox').value, oy: $('oy').value, guide: $('guide').checked, from: $('from').checked }); store('print', st); };
 const own = () => $('fontn').value.replace(/["\\]/g, '').trim();
 const face = () => $('font').value === 'own' ? (own() ? `"${own()}"` : '"Shippori Mincho"') : FONTS.find(f => f[0] === $('font').value)[2];
 // 代わりの書体と文字幅が変わらなければ、そのフォントは入っていないとみなす
@@ -408,7 +424,7 @@ const laySet = (k, v) => {
   st.lay = { ...st.lay, [k]: Math.round(Math.max(lo, Math.min(hi, v))) }; lay();
 };
 const apply = () => {
-  dir = st.dir === 'h' ? 'h' : 'v'; away.clear(); for (const i of Array.isArray(st.away) ? st.away : []) away.add(i);
+  paper = st.paper === 'nenga' ? 'nenga' : 'normal'; dir = st.dir === 'h' ? 'h' : 'v'; away.clear(); for (const i of Array.isArray(st.away) ? st.away : []) away.add(i);
   $('font').value = FONTS.some(f => f[0] === st.font) ? st.font : DEF.font;
   for (const i of ['fontn', 'ox', 'oy']) $(i).value = st[i]; $('guide').checked = st.guide !== false; $('from').checked = st.from !== false; setFace(); lay();
 };
@@ -427,6 +443,7 @@ $('all').onchange = e => { const v = e.target.checked; for (const r of vis()) if
 document.querySelector('#grid thead').onclick = e => { const s = e.target.dataset.s; if (s) { sort = sort === s ? '' : s; draw(); toast(sort ? `${s}の順に並べました` : 'シートの順に戻しました'); } };
 $('body').onchange = e => { const r = row(e); pick(r, e.target.checked); draw(); };
 $('body').onclick = e => { const r = row(e); if (!r) return; if (e.target.closest('[data-fix]')) fix(r); else if (e.target.closest('[data-go]')) jump(r); };
+$('paper').onclick = e => { if (e.target.dataset.p) { paper = e.target.dataset.p; save(); pdraw(); } };
 $('dir').onclick = e => { if (e.target.dataset.d) { dir = e.target.dataset.d; save(); pdraw(); } };
 for (const i of ['ox', 'oy', 'guide', 'from']) $(i).oninput = () => { save(); pdraw(); };
 for (const i of ['font', 'fontn']) $(i).oninput = () => { save(); setFace(); pdraw(); };
@@ -464,7 +481,7 @@ const doPrint = async () => { await Promise.race([ready(), new Promise(f => setT
 $('doprint').onclick = () => {
   if (!$('guide').checked) return doPrint();
   const n = rows.filter(on).length;
-  ask('試し刷りの目安を付けたまま印刷しますか？', `<p>郵便番号枠と切手の目安が、<b>${n}枚すべて</b>に赤い線で印刷されます。年賀はがきに印刷するときは、目安を外してください。</p><p><button id="noguide">目安を外して印刷</button></p>`, doPrint, '目安を付けて試し刷り');
+  ask('試し刷りの目安を付けたまま印刷しますか？', `<p>${paper === 'nenga' ? '郵便番号枠、切手、消印、抽選番号の目安' : '郵便番号枠と切手の目安'}が、<b>${n}枚すべて</b>に赤い線で印刷されます。本番のはがきに印刷するときは、目安を外してください。</p><p><button id="noguide">目安を外して印刷</button></p>`, doPrint, '目安を付けて試し刷り');
   $('noguide').onclick = () => { $('dlg').close(); $('guide').checked = false; save(); pdraw(); doPrint(); };
   $('no').focus();
 };

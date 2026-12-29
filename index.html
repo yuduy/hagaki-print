@@ -15,16 +15,17 @@
 <p class="foot p" id="count"></p></section>
 <section id="print" class="p" hidden>
 <div id="view"><div id="prev"></div><div class="nav"><button id="pb" title="← キー">前へ</button><span id="pos"></span><button id="pn" title="→ キー">次へ</button></div></div>
-<div class="sp" data-sp="l" role="separator" tabindex="0" aria-orientation="vertical" aria-label="プレビューの幅"></div><div id="mid"><div class="ctl"><div><label>宛名の向き</label><br><div class="seg" id="dir"><button data-d="v">縦書き</button><button data-d="h">横書き</button></div></div>
+<div class="sp" data-sp="l" role="separator" tabindex="0" aria-orientation="vertical" aria-label="プレビューの幅"></div><div id="mid"><div class="ctl"><div><label>はがきの種類</label><br><div class="seg" id="paper"><button data-p="normal">通常はがき</button><button data-p="nenga">年賀はがき</button></div></div>
+<div><label>宛名の向き</label><br><div class="seg" id="dir"><button data-d="v">縦書き</button><button data-d="h">横書き</button></div></div>
 <div><label for="font">フォント</label><div class="fr"><select id="font"></select><input id="fontn" hidden maxlength="60" placeholder="例：游教科書体" aria-label="フォント名"></div><small id="fontw"></small></div>
 <div><label>差出人</label><label class="ck"><input type="checkbox" id="from" checked>差出人を印刷する</label><small id="snd"></small></div>
 <div id="mem"><label>印刷する家族</label><div id="memc"></div></div>
 <div><label>位置の微調整（mm）</label><div class="xy"><div><label for="ox">右へ</label><input id="ox" type="number" step="0.5" min="-10" max="10" value="0"></div><div><label for="oy">下へ</label><input id="oy" type="number" step="0.5" min="-10" max="10" value="0"></div></div></div>
-<div><label>試し刷り</label><label class="ck"><input type="checkbox" id="guide" checked>郵便番号枠と切手の目安を付ける</label></div>
+<div><label>試し刷り</label><label class="ck"><input type="checkbox" id="guide" checked>郵便番号枠や切手などの目安を付ける</label></div>
 <div class="go1"><button class="go" id="doprint"></button><small>印刷画面では、用紙「はがき」、余白「なし」、倍率100%にします。</small></div></div>
 <div class="sp" data-sp="t" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="設定の高さ"></div><section id="msg" aria-label="確認が必要な宛名"><div class="wh"><h3>要確認</h3><span id="msgn"></span></div><p id="warn"></p><div id="msgs"></div></section></div>
 <div class="sp" data-sp="r" role="separator" tabindex="0" aria-orientation="vertical" aria-label="印刷対象の幅"></div><aside id="who" aria-label="印刷対象"><div class="wh"><h3>印刷対象</h3><span id="whon"></span><label class="ck"><input type="checkbox" id="allp">すべて</label></div><div id="people"></div></aside></section>
-<section id="set" class="p" hidden><h2>住所ファイル</h2><div id="sbody" aria-live="polite"></div><h2>設定のリセット</h2><p>住所ファイルの連携と、保存した印刷の設定（宛名の向き、フォント、差出人を印刷するか、印刷する家族、位置の微調整、試し刷り用の枠、パネルの大きさ）を消し、最初の状態に戻します。スプレッドシートの内容は消えません。</p><div id="rbody"></div></section></div></main>
+<section id="set" class="p" hidden><h2>住所ファイル</h2><div id="sbody" aria-live="polite"></div><h2>設定のリセット</h2><p>住所ファイルの連携と、保存した印刷の設定（はがきの種類、宛名の向き、フォント、差出人を印刷するか、印刷する家族、位置の微調整、試し刷り用の枠、パネルの大きさ）を消し、最初の状態に戻します。スプレッドシートの内容は消えません。</p><div id="rbody"></div></section></div></main>
 <footer class="p"><span id="ver"></span></footer>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><div id="db"></div></dialog><div id="toast" role="status" hidden></div><div id="sheets"></div>
 <script src="app.js"></script></body></html>
